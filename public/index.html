@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCursos — Plataforma de Aprendizaje</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#" class="nav-logo" onclick="showPage('home')">
+        <i class="fa-solid fa-graduation-cap"></i> EduCursos
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#" onclick="showPage('home')" class="nav-link active" data-page="home">Inicio</a>
+        <a href="#" onclick="showPage('courses')" class="nav-link" data-page="courses">Cursos</a>
+        <a href="#" onclick="showPage('about')" class="nav-link" data-page="about">Nosotros</a>
+        <div class="nav-auth" id="navAuth">
+          <button class="btn btn-outline" onclick="showModal('loginModal')">Iniciar Sesión</button>
+          <button class="btn btn-primary" onclick="showModal('registerModal')">Registrarse</button>
+        </div>
+        <div class="nav-user hidden" id="navUser">
+          <span id="navUserName"><i class="fa-solid fa-user-circle"></i> Usuario</span>
+          <div class="dropdown">
+            <button class="btn btn-outline dropdown-btn" id="dropdownBtn">
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu">
+              <a href="#" onclick="showPage('dashboard')"><i class="fa-solid fa-gauge"></i> Mi Panel</a>
+              <a href="#" id="adminLink" class="hidden" onclick="showPage('admin')"><i class="fa-solid fa-shield"></i> Administrar</a>
+              <hr/>
+              <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="nav-toggle" id="navToggle"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       TOAST / ALERTAS
+  ═══════════════════════════════════════════════════════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       PÁGINAS
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- HOME -->
+  <div id="page-home" class="page active">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-badge"><i class="fa-solid fa-star"></i> Plataforma #1 en México</span>
+        <h1>Aprende sin límites,<br/><span class="gradient-text">crece sin fronteras</span></h1>
+        <p>Accede a cientos de cursos impartidos por expertos de la industria. Aprende a tu propio ritmo y lleva tu carrera al siguiente nivel.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="showPage('courses')">
+            <i class="fa-solid fa-rocket"></i> Explorar cursos
+          </button>
+          <button class="btn btn-outline btn-lg" onclick="showModal('registerModal')">
+            <i class="fa-solid fa-user-plus"></i> Crear cuenta gratis
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><strong id="statCourses">0</strong><span>Cursos</span></div>
+          <div class="stat"><strong>500+</strong><span>Estudiantes</span></div>
+          <div class="stat"><strong>4.9 ⭐</strong><span>Valoración</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="course-highlight-card" id="heroCourseCard">
+          <div class="course-highlight-loading"><i class="fa-solid fa-spinner fa-spin"></i> Cargando cursos...</div>
+        </div>
+        <div class="floating-card card-1"><i class="fa-brands fa-js"></i> JavaScript</div>
+        <div class="floating-card card-2"><i class="fa-brands fa-python"></i> Python</div>
+        <div class="floating-card card-3"><i class="fa-brands fa-react"></i> React</div>
+      </div>
+    </section>
+
+    <!-- Categorías -->
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Explora por categoría</h2>
+        <div class="categories-grid" id="categoriesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Cursos destacados -->
+    <section class="section bg-alt">
+      <div class="container">
+        <h2 class="section-title">Cursos destacados</h2>
+        <div class="courses-grid" id="featuredCoursesGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CURSOS -->
+  <div id="page-courses" class="page">
+    <section class="section">
+      <div class="container">
+        <div class="page-header">
+          <h1>Todos los cursos</h1>
+          <p>Encuentra el curso perfecto para ti</p>
+        </div>
+        <!-- Filtros -->
+        <div class="filters-bar">
+          <div class="search-wrapper">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar cursos..." oninput="filterCourses()" />
+          </div>
+          <select id="filterCategory" onchange="filterCourses()">
+            <option value="">Todas las categorías</option>
+          </select>
+          <select id="filterLevel" onchange="filterCourses()">
+            <option value="">Todos los niveles</option>
+            <option>Básico</option>
+            <option>Intermedio</option>
+            <option>Avanzado</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="clearFilters()">
+            <i class="fa-solid fa-xmark"></i> Limpiar
+          </button>
+        </div>
+        <p class="results-count" id="resultsCount"></p>
+        <div class="courses-grid" id="allCoursesGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- DASHBOARD (mis cursos) -->
+  <div id="page-dashboard" class="page">
+    <section class="section">
+      <div class="container">
+        <div class="page-header">
+          <h1>Mi Panel</h1>
+          <p id="dashboardWelcome">Bienvenido</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="card dash-card">
+            <i class="fa-solid fa-book-open"></i>
+            <h3 id="enrolledCount">0</h3>
+            <p>Cursos inscritos</p>
+          </div>
+        </div>
+        <h2 class="section-title" style="margin-top:2rem">Mis cursos inscritos</h2>
+        <div class="courses-grid" id="myCoursesGrid">
+          <p class="empty-state"><i class="fa-solid fa-inbox"></i> No estás inscrito en ningún curso aún.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="page-admin" class="page">
+    <section class="section">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fa-solid fa-shield"></i> Panel de Administración</h1>
+          <button class="btn btn-primary" onclick="showModal('courseModal')">
+            <i class="fa-solid fa-plus"></i> Nuevo Curso
+          </button>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="adminTable">
+            <thead>
+              <tr>
+                <th>#</th><th>Título</th><th>Instructor</th><th>Nivel</th><th>Categoría</th><th>Precio</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="page-about" class="page">
+    <section class="section">
+      <div class="container about-content">
+        <h1>Sobre EduCursos</h1>
+        <p>Somos una plataforma educativa comprometida con democratizar el acceso al conocimiento de calidad en México y Latinoamérica.</p>
+        <div class="about-grid">
+          <div class="about-card"><i class="fa-solid fa-shield-halved"></i><h3>Seguridad</h3><p>Tu información está protegida con JWT, bcrypt y HTTPS.</p></div>
+          <div class="about-card"><i class="fa-solid fa-code"></i><h3>Tecnología</h3><p>Node.js, Express, SQLite, APIs REST propias y de terceros.</p></div>
+          <div class="about-card"><i class="fa-solid fa-graduation-cap"></i><h3>Calidad</h3><p>Cursos impartidos por expertos con años de experiencia.</p></div>
+        </div>
+        <div class="api-demo-section">
+          <h2><i class="fa-solid fa-cloud"></i> Web Service de Terceros — OpenWeatherMap</h2>
+          <p>Este panel consume la API de OpenWeatherMap en tiempo real:</p>
+          <div id="aboutWeatherCard" class="weather-detail-card">
+            <div class="weather-loading"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</div>
+          </div>
+          <h2 style="margin-top:2rem"><i class="fa-solid fa-server"></i> Web Services Propios</h2>
+          <p>La plataforma expone su propia API REST. Ejemplo de respuesta en vivo:</p>
+          <div class="api-response" id="apiResponseDemo">
+            <div class="weather-loading"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MODALES
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- Login -->
+  <div class="modal-overlay hidden" id="loginModal" onclick="closeModalOutside(event,'loginModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-header">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <h2>Iniciar Sesión</h2>
+      </div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="loginEmail" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-pass">
+            <input type="password" id="loginPassword" placeholder="••••••••" required />
+            <button type="button" onclick="togglePass('loginPassword')"><i class="fa-solid fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrar
+        </button>
+        <p class="modal-switch">¿No tienes cuenta? <a href="#" onclick="switchModal('loginModal','registerModal')">Regístrate gratis</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register -->
+  <div class="modal-overlay hidden" id="registerModal" onclick="closeModalOutside(event,'registerModal')">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('registerModal')"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-header">
+        <i class="fa-solid fa-user-plus"></i>
+        <h2>Crear Cuenta</h2>
+      </div>
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="regName" placeholder="Tu nombre" required />
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="regEmail" placeholder="correo@ejemplo.com" required />
+        </div>
+        <div class="form-group">
+          <label>Contraseña <small>(mín. 8 chars, 1 mayúscula, 1 número)</small></label>
+          <div class="input-pass">
+            <input type="password" id="regPassword" placeholder="••••••••" required />
+            <button type="button" onclick="togglePass('regPassword')"><i class="fa-solid fa-eye"></i></button>
+          </div>
+          <div class="password-strength" id="passStrength"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="registerBtn">
+          <i class="fa-solid fa-user-plus"></i> Registrarme
+        </button>
+        <p class="modal-switch">¿Ya tienes cuenta? <a href="#" onclick="switchModal('registerModal','loginModal')">Inicia sesión</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Course Modal (Admin) -->
+  <div class="modal-overlay hidden" id="courseModal" onclick="closeModalOutside(event,'courseModal')">
+    <div class="modal modal-lg">
+      <button class="modal-close" onclick="closeModal('courseModal')"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-header">
+        <i class="fa-solid fa-book"></i>
+        <h2 id="courseModalTitle">Nuevo Curso</h2>
+      </div>
+      <form id="courseForm" onsubmit="handleSaveCourse(event)">
+        <input type="hidden" id="courseId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label>Título</label>
+            <input type="text" id="courseTitle" required />
+          </div>
+          <div class="form-group">
+            <label>Instructor</label>
+            <input type="text" id="courseInstructor" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="courseDescription" rows="3" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Duración</label>
+            <input type="text" id="courseDuration" placeholder="ej. 20 horas" required />
+          </div>
+          <div class="form-group">
+            <label>Nivel</label>
+            <select id="courseLevel" required>
+              <option>Básico</option><option>Intermedio</option><option>Avanzado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="courseCategoryId" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Precio (MXN) — 0 = Gratis</label>
+            <input type="number" id="coursePrice" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label>URL de imagen</label>
+            <input type="url" id="courseImageUrl" placeholder="https://..." />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="saveCourseBtn">
+          <i class="fa-solid fa-floppy-disk"></i> Guardar Curso
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Course Detail Modal -->
+  <div class="modal-overlay hidden" id="courseDetailModal" onclick="closeModalOutside(event,'courseDetailModal')">
+    <div class="modal modal-lg" id="courseDetailContent"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p><i class="fa-solid fa-graduation-cap"></i> EduCursos &copy; 2024 — Plataforma de Cursos Online</p>
+      <p>Desarrollado con Node.js + Express + SQLite | JWT + bcrypt + Helmet</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
