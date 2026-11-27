@@ -2,7 +2,9 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 
-const DB_PATH = path.join(__dirname, 'cursos.db');
+// En producción usa la variable de entorno DB_PATH (volumen Docker/Render)
+// En desarrollo usa el directorio local db/
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'cursos.db');
 
 let db;
 

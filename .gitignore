@@ -13,3 +13,5 @@ node_modules/
 *.db-wal
 *.sqlite-shm
 *.sqlite-wal
+nginx/ssl/
+.env.production

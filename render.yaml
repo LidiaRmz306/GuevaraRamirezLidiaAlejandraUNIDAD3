@@ -1,0 +1,54 @@
+# ════════════════════════════════════════════════════════
+#  render.yaml — Infraestructura as Code para Render.com
+#  Define: Web Service (app) + configuración de dominio
+# ════════════════════════════════════════════════════════
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # ── Servidor de Aplicaciones ──────────────────────────
+  - type: web
+    name: educursos-app
+    runtime: docker          # Usa el Dockerfile del repositorio
+    dockerfilePath: ./Dockerfile
+    region: oregon           # us-west-2 (más cercano a México)
+    plan: free               # free | starter | standard
+
+    # ── Variables de entorno en producción ─────────────
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000          # Render asigna el puerto 10000
+      - key: JWT_SECRET
+        generateValue: true   # Render genera un valor aleatorio seguro
+      - key: JWT_EXPIRES_IN
+        value: 2h
+      - key: OPENWEATHER_API_KEY
+        sync: false           # El usuario lo ingresa manualmente en el dashboard
+      - key: OPENWEATHER_CITY
+        value: Mexico City
+      - key: DB_PATH
+        value: /app/data/cursos.db
+
+    # ── Disco persistente (base de datos SQLite) ────────
+    disk:
+      name: educursos-db
+      mountPath: /app/data
+      sizeGB: 1              # 1 GB para la base de datos
+
+    # ── Health check ────────────────────────────────────
+    healthCheckPath: /api/courses/categories
+
+    # ── Auto-deploy al hacer push a main ───────────────
+    autoDeploy: true
+
+    # ── Dominio personalizado (Configuración de dominio) ─
+    # Render asigna automáticamente: educursos-app.onrender.com
+    # Para dominio propio descomenta y configura en el dashboard:
+    # domains:
+    #   - educursos.tudominio.com
+
+    # ── Certificados SSL/TLS ────────────────────────────
+    # Render gestiona automáticamente certificados Let's Encrypt
+    # para el subdominio .onrender.com y para dominios personalizados.
+    # No se requiere configuración adicional.

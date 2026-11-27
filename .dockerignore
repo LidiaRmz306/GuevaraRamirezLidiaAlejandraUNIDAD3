@@ -1,0 +1,33 @@
+# Dependencias de Node
+node_modules/
+
+# Base de datos local (no subir al contenedor)
+*.db
+*.sqlite
+db/*.db
+
+# Archivos de entorno (secretos)
+.env
+.env.production
+
+# Logs
+*.log
+logs/
+
+# Certificados SSL locales (se generan con gen-ssl.sh)
+nginx/ssl/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Cobertura de tests
+coverage/
+
+# Temporales
+tmp/
+temp/
